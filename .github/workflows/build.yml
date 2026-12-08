@@ -3,30 +3,29 @@ name: Build RevoAuth
 on:
   workflow_dispatch:
   push:
-    branches:
-      - main
+    branches: [main]
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Java
-        uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: '21'
+      - uses: actions/checkout@v4
 
       - name: Extract source
         run: unzip -q RevoAuth-source.zip -d source
 
-      - name: Build plugin
+      - name: Fix import
+        run: sed -i '/import org.bukkit.Bukkit;/a import org.bukkit.OfflinePlayer;' source/RevoAuth/src/main/java/me/revo/auth/RevoAuth.java
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Build
         run: mvn -B -f source/RevoAuth/pom.xml package
 
-      - name: Upload JAR
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
           name: RevoAuth-JAR
           path: source/RevoAuth/target/*.jar
